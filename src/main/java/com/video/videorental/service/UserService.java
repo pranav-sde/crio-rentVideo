@@ -1,5 +1,7 @@
 package com.video.videorental.service;
 
+import com.video.videorental.dto.LoginRequest;
+import com.video.videorental.dto.LoginResponse;
 import com.video.videorental.dto.RegisterRequest;
 import com.video.videorental.dto.RegisterResponse;
 import com.video.videorental.entity.UserEntity;
@@ -9,6 +11,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ObjectUtils;
+
+import java.util.Optional;
+import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +48,19 @@ public class UserService {
                 .firstName(savedUser.getFirstName())
                 .lastName(savedUser.getLastName())
                 .role(savedUser.getRole())
+                .build();
+    }
+
+
+    public LoginResponse loginUser(LoginRequest request) throws IllegalArgumentException{
+        if(ObjectUtils.isEmpty(request))
+            throw new IllegalArgumentException("Request is null");
+
+        Optional<UserEntity> userEntity = userRepository.findByEmail(request.getEmail());
+
+        UserEntity user = userEntity.orElseThrow();
+        return LoginResponse.builder()
+                .email(user.getEmail())
                 .build();
     }
 }

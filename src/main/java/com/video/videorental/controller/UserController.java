@@ -1,5 +1,7 @@
 package com.video.videorental.controller;
 
+import com.video.videorental.dto.LoginRequest;
+import com.video.videorental.dto.LoginResponse;
 import com.video.videorental.dto.RegisterRequest;
 import com.video.videorental.dto.RegisterResponse;
 import com.video.videorental.service.UserService;
@@ -27,5 +29,14 @@ public class UserController {
         }
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> loginUser(@Valid @RequestBody LoginRequest request) {
+        try {
+            LoginResponse response = userService.loginUser(request);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
 
 }
