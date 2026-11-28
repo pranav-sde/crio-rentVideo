@@ -8,6 +8,7 @@ import com.video.videorental.entity.UserEntity;
 import com.video.videorental.enums.Role;
 import com.video.videorental.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,9 +20,13 @@ import java.util.function.Supplier;
 @Service
 @RequiredArgsConstructor
 public class UserService {
-
+    @Autowired
     private final UserRepository userRepository;
+    @Autowired
     private final PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private final JwtService jwtService;
 
     @Transactional
     public RegisterResponse registerUser(RegisterRequest request) {
@@ -61,6 +66,7 @@ public class UserService {
         UserEntity user = userEntity.orElseThrow();
         return LoginResponse.builder()
                 .email(user.getEmail())
+                .token(jwtService.generateToken(user))
                 .build();
     }
 }
