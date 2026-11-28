@@ -6,9 +6,13 @@ import com.video.videorental.dto.RegisterRequest;
 import com.video.videorental.dto.RegisterResponse;
 import com.video.videorental.entity.UserEntity;
 import com.video.videorental.enums.Role;
+import com.video.videorental.exception.DuplicateResourceException;
+import com.video.videorental.exception.ResourceNotFoundException;
 import com.video.videorental.repository.UserRepository;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +35,7 @@ public class UserService {
     @Transactional
     public RegisterResponse registerUser(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email is already registered: " + request.getEmail());
+            throw new DuplicateResourceException("Email is already registered: " + request.getEmail());
         }
 
         // assigning default role as CUSTOMER
@@ -63,10 +67,18 @@ public class UserService {
 
         Optional<UserEntity> userEntity = userRepository.findByEmail(request.getEmail());
 
-        UserEntity user = userEntity.orElseThrow();
+        UserEntity user = userEntity.orElseThrow(()-> new ResourceNotFoundException("User Not Found."));
+        checkPassword(request.getPassword(), user.getPassword());
         return LoginResponse.builder()
                 .email(user.getEmail())
                 .token(jwtService.generateToken(user))
                 .build();
+    }
+
+    private void checkPassword(String rawPassword, String encodedPassword) {
+        if (rawPassword == null || encodedPassword == null
+                || !passwordEncoder.matches(rawPassword, encodedPassword)) {
+            throw new BadCredentialsException("Invalid email or password");
+        }
     }
 }

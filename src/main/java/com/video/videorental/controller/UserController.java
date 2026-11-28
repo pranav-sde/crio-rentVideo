@@ -21,22 +21,14 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> registerUser(@Valid @RequestBody RegisterRequest user) {
-        try {
-            RegisterResponse response = userService.registerUser(user);
-            return ResponseEntity.ok(response);
-        } catch (Exception e){
-            return ResponseEntity.badRequest().build();
-        }
+        RegisterResponse response = userService.registerUser(user);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> loginUser(@Valid @RequestBody LoginRequest request) {
-        try {
-            LoginResponse response = userService.loginUser(request);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LoginResponse response = userService.loginUser(request);
+        return ResponseEntity.ok(response);
     }
 
 }

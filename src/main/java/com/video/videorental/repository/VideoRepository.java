@@ -9,4 +9,7 @@ import org.springframework.stereotype.Repository;
 public interface VideoRepository extends JpaRepository<VideoEntity, Long> {
 
     List<VideoEntity> findByAvailableTrue();
+    boolean existsByTitleIgnoreCase(String title);
+
+    boolean existsByTitleIgnoreCaseAndDirectorIgnoreCase(String title, String director);
 }
