@@ -53,8 +53,6 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/user/**", "/h2-console/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/videos/**").authenticated()
-//                        .requestMatchers("/api/videos/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
